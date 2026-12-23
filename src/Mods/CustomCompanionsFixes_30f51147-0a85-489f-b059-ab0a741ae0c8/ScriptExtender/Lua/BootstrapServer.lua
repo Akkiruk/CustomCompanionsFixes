@@ -22,12 +22,15 @@ Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "before", function()
     end
 end)
 
--- dying wipes the status that gives Set Camp Position and they never put it back
+-- dying wipes the status that gives Set Camp Position and they never put it back.
+-- theirs doesn't count as active until a moment after they apply it, checking right away put on a second one
 local function restoreCampSpell(charGuid)
-    local henchman = getHenchmen()[charGuid]
-    if henchman and henchman.camp and Osi.IsDead(charGuid) == 0 and Osi.HasActiveStatus(charGuid, INCAMP) == 0 then
-        Osi.ApplyStatus(charGuid, INCAMP, -1, 0, "NULL_00000000-0000-0000-0000-000000000000")
-    end
+    Ext.Timer.WaitFor(1000, function()
+        local henchman = getHenchmen()[charGuid]
+        if henchman and henchman.camp and Osi.IsDead(charGuid) == 0 and Osi.HasActiveStatus(charGuid, INCAMP) == 0 then
+            Osi.ApplyStatus(charGuid, INCAMP, -1, 0, "NULL_00000000-0000-0000-0000-000000000000")
+        end
+    end)
 end
 
 Ext.Osiris.RegisterListener("Resurrected", 1, "after", restoreCampSpell)
